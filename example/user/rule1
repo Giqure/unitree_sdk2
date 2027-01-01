@@ -1,0 +1,22 @@
+capture:start:/home/jwm/run.mp4
+forward:2
+turn:left:2
+forward:0.1m
+turn:right:1
+capture:stop
+
+# forward
+# 一个数值参数。无单位时为n*0.25米。接受的单位有m/cm
+# turn
+# 方向参数。left/right/l/r
+# 一个数值参数。无单位时为n*15度。接受的单位有d/de/degree/rad
+# turn:right 可以写为 tr
+# turn:left 可以写为 tl
+# stop
+# 原地保持不动等待。单位ms/s,无单位默认秒
+# 别名nothing/no
+# capture
+#   capture:start:<文件地址> 开始录制机器人视频流。
+#   文件后缀 .mp4 存为 mp4,其它(如 .h264)存为裸 H.264 流
+#   录制在后台进行,不影响后续运动规则;文件地址请勿含冒号':'
+#   capture:stop 停止

@@ -1,0 +1,21 @@
+capture:start:/home/jwm/record/run.mp4
+nothing:10
+capture:stop
+
+# forward
+# 一个数值参数。无单位时为n*0.25米。接受的单位有m/cm
+# turn
+# 方向参数。left/right/l/r
+# 一个数值参数。无单位时为n*15度。接受的单位有d/de/degree/rad
+# turn:right 可以写为 tr
+# turn:left 可以写为 tl
+# stop
+# 原地保持不动等待。单位ms/s,无单位默认秒
+# 别名nothing/no
+# capture
+#   capture:start:<文件地址> 开始录制。路径请勿含冒号。
+#   默认相机（省略 --camera 或 --camera default）按 .mp4 或裸 H.264 录制。
+#   --camera realsense 使用 DDS Domain 1，等首帧写入后再执行下一条规则。
+#   例如 run.mp4 会生成 run_rgb.mp4、run_depth.mp4、run_rgbd.mp4，均为 15 FPS。
+#   depth 是对齐到 RGB 的彩色深度图，rgbd 左 RGB 右深度图，不保留原始 Z16 数值。
+#   capture:stop 停止

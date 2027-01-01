@@ -228,7 +228,7 @@ int main(int argc, char **argv)
         }
         else if (test_option.id == 20)
         {
-            res = sport_client.SwitchJoystick(0);
+            res = sport_client.SwitchJoystick(1);
         }
         else if (test_option.id == 21)
         {

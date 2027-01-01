@@ -28,7 +28,7 @@ enum test_mode
   stop_move = 99
 };
 
-const int TEST_MODE = stand_down;
+const int TEST_MODE = balance_stand;
 
 class Custom
 {
@@ -114,7 +114,7 @@ public:
   // Get initial position
   void GetInitState()
   {
-    px0 = state.position()[0];
+    px0 = state.position()[0];  
     py0 = state.position()[1];
     yaw0 = state.imu_state().rpy()[2];
     std::cout << "initial position: x0: " << px0 << ", y0: " << py0 << ", yaw0: " << yaw0 << std::endl;
