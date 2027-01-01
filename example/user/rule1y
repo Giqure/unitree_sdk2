@@ -1,6 +1,6 @@
-capture:start:/home/jwm/record/run.mp4
+capture:GStream:/home/jwm/record/run.mp4:start
 nothing:10
-capture:stop
+capture:GStream:/home/jwm/record/run.mp4:stop
 
 # forward
 # 一个数值参数。无单位时为n*0.25米。接受的单位有m/cm
@@ -11,11 +11,13 @@ capture:stop
 # turn:left 可以写为 tl
 # stop
 # 原地保持不动等待。单位ms/s,无单位默认秒
-# 别名nothing/no
+# 别名 no
+# nothing
+# 只等待，不发送运动指令。支持 nothing:100ms、nothing:2s，无单位默认秒。
 # capture
-#   capture:start:<文件地址> 开始录制。路径请勿含冒号。
-#   默认相机（省略 --camera 或 --camera default）按 .mp4 或裸 H.264 录制。
-#   --camera realsense 使用 DDS Domain 1，等首帧写入后再执行下一条规则。
-#   例如 run.mp4 会生成 run_rgb.mp4、run_depth.mp4、run_rgbd.mp4，均为 15 FPS。
-#   depth 是对齐到 RGB 的彩色深度图，rgbd 左 RGB 右深度图，不保留原始 Z16 数值。
-#   capture:stop 停止
+#   capture:GStream:<path>:start 或 stop。路径不能含冒号。
+#   .mp4 保存为 MP4，其他后缀保存为裸 H.264。
+#   capture:Realsense:<domain-id>:<S/N>:start 或 stop。录像保存在远端。
+#   domain-id 留空时默认为 1。S/N 留空时，域内须恰好发现一台设备。
+#   capture:Realsense:::start
+#   capture:Realsense:::stop

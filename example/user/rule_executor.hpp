@@ -3,10 +3,12 @@
 
 #include <unitree/robot/as2/sport/sport_client.hpp>
 #include "parse.hpp"
+#include "realsense_recorder.hpp"
 #include "video_recorder.hpp"
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <chrono>
 #include <cmath>
 #include <iostream>
@@ -71,22 +73,16 @@ public:
         }
         else if (cmd == "tl") turnAction(true, row.size() > 1 ? &row[1] : nullptr);
         else if (cmd == "tr") turnAction(false, row.size() > 1 ? &row[1] : nullptr);
-        else if (cmd == "stop" || cmd == "nothing" || cmd == "no")
+        else if (cmd == "nothing")
+        {
+            if (row.size() != 2 || row[1].empty()) { warn("nothing 需要一个时间参数"); return; }
+            sleepSeconds(parseTimeSeconds(row[1]));
+        }
+        else if (cmd == "stop" || cmd == "no")
         {
             stopAction(row.size() > 1 ? parseTimeSeconds(row[1]) : 0.0);
         }
-        else if (cmd == "capture")
-        {
-            if (row.size() < 2) { warn("capture 缺少子命令 start/stop"); return; }
-            const std::string sub = toLower(row[1]);
-            if (sub == "start")
-            {
-                if (row.size() < 3 || row[2].empty()) { warn("capture:start 缺少文件地址"); return; }
-                recorder_.start(row[2]);
-            }
-            else if (sub == "stop") recorder_.stop();
-            else warn("未知 capture 子命令 '" + row[1] + "'");
-        }
+        else if (cmd == "capture") captureAction(row);
         else warn("未知指令 '" + row[0] + "'");
     }
 
@@ -94,6 +90,56 @@ private:
     void setupRecorder()
     {
         recorder_.configure(cfg_.videoIface, cfg_.multicastAddr, cfg_.multicastPort);
+    }
+
+    void captureAction(const RuleFileReader::Row& row)
+    {
+        if (row.size() < 2) { warn("capture 缺少录像类型"); return; }
+        const auto type = toLower(row[1]);
+        const auto action = toLower(row.back());
+        if (action != "start" && action != "stop")
+        {
+            warn("capture 末尾需要 start 或 stop");
+            return;
+        }
+
+        if (type == "gstream")
+        {
+            if (row.size() != 4 || row[2].empty())
+            {
+                warn("格式应为 capture:GStream:<path>:<start|stop>");
+                return;
+            }
+            if (action == "start") recorder_.start(row[2]);
+            else recorder_.stop();
+        }
+        else if (type == "realsense")
+        {
+            if (row.size() != 5)
+            {
+                warn("格式应为 capture:Realsense:<domain-id>:<S/N>:<start|stop>");
+                return;
+            }
+
+            const auto& domain = row[2];
+            int domainId = 1;
+            if (!domain.empty())
+            {
+                const auto end = domain.data() + domain.size();
+                const auto result = std::from_chars(domain.data(), end, domainId);
+                if (result.ec != std::errc{} || result.ptr != end)
+                {
+                    warn("无效的 DDS 域 ID '" + domain + "'");
+                    return;
+                }
+            }
+
+            // 启停都先匹配本条规则的设备，匹配失败时不操作原连接。
+            if (!realsenseRecorder_.connect(domainId, row[3])) return;
+            const bool ok = action == "start" ? realsenseRecorder_.start() : realsenseRecorder_.stop();
+            if (!ok) warn("RealSense 录像 " + action + " 失败");
+        }
+        else warn("未知录像类型 '" + row[1] + "'");
     }
 
     static std::string toLower(std::string s)
@@ -195,6 +241,7 @@ private:
     unitree::robot::as2::SportClient& client_;
     Config cfg_{};
     VideoRecorder recorder_{};
+    RealsenseRecorder realsenseRecorder_{};
 };
 
 #endif // UNITREE_RULE_EXECUTOR_HPP

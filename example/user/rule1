@@ -1,9 +1,9 @@
-capture:start:/home/jwm/run.mp4
+capture:GStream:/home/jwm/run.mp4:start
 forward:2
 turn:left:2
 forward:0.1m
 turn:right:1
-capture:stop
+capture:GStream:/home/jwm/run.mp4:stop
 
 # forward
 # 一个数值参数。无单位时为n*0.25米。接受的单位有m/cm
@@ -14,9 +14,13 @@ capture:stop
 # turn:left 可以写为 tl
 # stop
 # 原地保持不动等待。单位ms/s,无单位默认秒
-# 别名nothing/no
+# 别名 no
+# nothing
+# 只等待，不发送运动指令。支持 nothing:100ms、nothing:2s，无单位默认秒。
 # capture
-#   capture:start:<文件地址> 开始录制机器人视频流。
-#   文件后缀 .mp4 存为 mp4,其它(如 .h264)存为裸 H.264 流
-#   录制在后台进行,不影响后续运动规则;文件地址请勿含冒号':'
-#   capture:stop 停止
+#   capture:GStream:<path>:start 或 stop。路径不能含冒号。
+#   .mp4 保存为 MP4，其他后缀保存为裸 H.264。
+#   capture:Realsense:<domain-id>:<S/N>:start 或 stop。录像保存在远端。
+#   domain-id 留空时默认为 1。S/N 留空时，域内须恰好发现一台设备。
+#   capture:Realsense:::start
+#   capture:Realsense:::stop

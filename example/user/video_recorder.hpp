@@ -38,7 +38,7 @@ public:
     // 开始录制到 path;按扩展名决定封装格式(.mp4 -> mp4mux,其余 -> 裸 H.264)。
     void start(const std::string& path)
     {
-        if (path.empty()) { warn("capture:start 缺少文件地址"); return; }
+        if (path.empty()) { warn("GStreamer 录像缺少文件地址"); return; }
         if (recording())
         {
             warn("已有录制在进行,先停止旧的再开始新的");
@@ -85,7 +85,7 @@ public:
     {
         if (!recording())
         {
-            warn("capture:stop 时没有正在进行的录制,忽略");
+            warn("当前没有正在进行的 GStreamer 录像，忽略停止指令");
             return;
         }
 
