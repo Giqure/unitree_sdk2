@@ -143,6 +143,8 @@ bool RealsenseRecorder::sendDDSControl(const std::string& controlId, RecordStatu
         const rsutils::json request = {{control::key::id, controlId}};
         rsutils::json reply;
         device_->send_control(request, &reply);
+        std::cout << "[RealsenseRecorder] " << controlId
+                  << " reply: " << reply.dump(4) << std::endl;
 
         // 远端只在录像中返回文件名。完整解析成功后再更新调用方的状态。
         RecordStatus result;
